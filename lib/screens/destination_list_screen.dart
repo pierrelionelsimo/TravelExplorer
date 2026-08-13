@@ -83,6 +83,10 @@ class _DestinationListScreenState extends State<DestinationListScreen> {
                     return const Center(child: CircularProgressIndicator());
                   }
 
+                  if (snapshot.hasError) {
+                    return _ErrorRetry(onRetry: _refresh);
+                  }
+
                   final destinations = snapshot.data ?? const [];
 
                   if (destinations.isEmpty) {
@@ -123,6 +127,48 @@ class _DestinationListScreenState extends State<DestinationListScreen> {
                   );
                 },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// État d'erreur générique avec action de reprise, affiché quand le
+/// [Future] du repository échoue (ex. simulation de coupure réseau).
+class _ErrorRetry extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _ErrorRetry({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.wifi_off_rounded, size: 48, color: theme.colorScheme.error),
+            const SizedBox(height: 16),
+            Text(
+              'Impossible de charger les destinations',
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Vérifie ta connexion puis réessaie.',
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Réessayer'),
             ),
           ],
         ),
